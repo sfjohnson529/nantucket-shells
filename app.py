@@ -1,18 +1,20 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium")
+app = marimo.App(width="full")
 
 
 @app.cell
 def _():
     import marimo as mo
-
     return (mo,)
+
+
 @app.cell
 def _(mo):
     mo.Html("""
-    <div style="text-align:center; padding:30px 0;
+    <div style="background:#173B56;color:white;text-align:center;padding:12px;letter-spacing:3px;font-size:11px;">HANDCRAFTED COASTAL ART · INSPIRED BY NANTUCKET</div>
+    <div id="home" style="text-align:center; padding:30px 0;
                 background-color:#FAF8F3;">
 
         <p style="color:#788D9C; letter-spacing:5px;
@@ -32,48 +34,61 @@ def _(mo):
 
         <hr style="width:80px; border:1px solid #B5A48B;
                    margin:25px auto;">
+    <p style="font-size:12px;letter-spacing:2px;"><a href="#our-story">OUR STORY</a> &nbsp; · &nbsp; <a href="#collection">COLLECTION</a> &nbsp; · &nbsp; <a href="#contact">CONTACT</a></p>
     </div>
     """)
     return
-
 
 @app.cell
 def _(mo):
     mo.hstack([
         mo.video(
-            src="videos/featured.mov",
-            width=400,
-            height=450
-        ),
+    src="videos/featured.mov",
+    width=600,
+    height=600
+),
+
         mo.Html("""
-        <div style="padding:30px;">
-            <p style="color:#788D9C; letter-spacing:3px;
+        <div style="background:#E8EFF1;
+                    padding:65px 45px;
+                    text-align:center;">
+
+            <p style="color:#657786;
+                      letter-spacing:4px;
                       font-size:12px;">
-                HANDCRAFTED WITH LOVE
+                THE ART OF COASTAL LIVING
             </p>
 
-            <h2 style="font-family:Georgia;
-                       color:#173B56; font-size:32px;">
-                Inspired by the Coast
+            <h2 style="font-family:Georgia,serif;
+                       font-weight:normal;
+                       color:#173B56;
+                       font-size:48px;
+                       line-height:1.2;">
+                Inspired by the Coast.
             </h2>
 
-            <p style="color:#657786; font-size:17px;
-                      line-height:1.8;">
-                Discover hand-painted seashell artwork
-                inspired by the timeless beauty of Nantucket.
-                Each piece is thoughtfully designed and
-                framed to bring a touch of coastal charm
-                into your home.
+            <hr style="width:60px;
+                       border:1px solid #B5A48B;
+                       margin:25px auto;">
+
+            <p style="color:#657786;
+                      font-family:Georgia,serif;
+                      font-size:18px;
+                      line-height:1.9;">
+                Discover the beauty of Nantucket through
+                hand-painted seashells, thoughtfully
+                transformed into framed works of art.
+                A timeless touch of coastal charm
+                for your home.
             </p>
 
-            <p style="font-family:Georgia; color:#173B56;
-                      font-style:italic;">
+            <p style="color:#173B56; font-style:italic; font-family:Georgia;">
                 Hand-painted. Uniquely crafted. Coastal inspired.
             </p>
+
         </div>
         """)
     ], widths="equal", align="center", gap=4)
-
     return
 
 
@@ -112,7 +127,7 @@ def _(budget_filter, color_filter, con):
 def _(mo):
     mo.hstack([
         mo.Html("""
-        <div style="padding:30px; background-color:#FAF8F3;">
+        <div id="our-story" style="padding:30px; background-color:#FAF8F3;">
 
             <p style="color:#788D9C; letter-spacing:3px;
                       font-size:12px;">
@@ -151,14 +166,14 @@ def _(mo):
         """),
         mo.image(
             src="Images/collection.jpeg",
-            width=350
+            width=500
         )
     ], widths="equal", align="center", gap=4)
     return
 @app.cell
 def _(mo):
     mo.Html("""
-    <div style="text-align:center; padding:30px;
+    <div id="collection" style="text-align:center; padding:30px;
                 background-color:#FAF8F3;">
         <h2 style="font-family:Georgia; font-size:36px;
                    color:#173B56;">
@@ -211,9 +226,58 @@ def _(mo):
     )
 
     mo.vstack([
+        mo.Html("""
+        <div style="background-color:#E8F0F4;
+                    padding:30px;
+                    text-align:center;">
+
+            <p style="font-size:11px;
+                      letter-spacing:3px;
+                      color:#657786;">
+                YOUR PERSONAL ART SHOPPING ASSISTANT
+            </p>
+
+            <h2 style="font-family:Georgia;
+                       font-weight:normal;
+                       color:#173B56;
+                       font-size:30px;">
+                Let Us Find Your Perfect Piece
+            </h2>
+
+            <p style="color:#657786;
+                      font-size:16px;
+                      line-height:1.7;">
+                Tell us what colors you love and how much
+                you would like to spend. Our AI shopping
+                assistant will find artwork from our
+                collection that matches your preferences.
+            </p>
+
+            <p style="font-family:Georgia;
+                      color:#173B56;
+                      font-size:16px;">
+                <i>Not sure where to start? Try one of these:</i>
+            </p>
+
+            <p style="color:#657786; font-size:14px;">
+                "I love pink artwork under $200."
+            </p>
+
+            <p style="color:#657786; font-size:14px;">
+                "Show me artwork with navy blue."
+            </p>
+
+            <p style="color:#657786; font-size:14px;">
+                "Find me something with gold accents under $250."
+            </p>
+
+        </div>
+        """),
+
         shopping_request,
         search_button
-    ])
+
+    ], gap=3)
 
     return shopping_request, search_button
 @app.cell
@@ -284,7 +348,7 @@ def _(mo, client, json, shopping_request, search_button):
                 f"**Maximum budget:** ${_budget:,.0f}"
             )
         except Exception as e:
-            print("AI Error:", type(e).__name__, str(e))
+            print("AI Error:", type(e).__name__)
             _message = "Unable to process your request. Please try again."
 
     mo.md(_message)
@@ -320,23 +384,113 @@ def _(ai_preferences, con):
 
 @app.cell
 def _(ai_artworks, ai_preferences, mo):
+    from urllib.parse import quote
+
+    ai_cards = [
+        mo.vstack([
+            mo.image(
+                src=item[3],
+                width=320,
+                height=400,
+                style={
+                    "object-fit": "contain",
+                    "background-color": "#FAF8F3"
+                }
+            ),
+
+            mo.Html(f"""
+            <div style="text-align:center;
+                        padding:25px 15px;
+                        background-color:#FAF8F3;
+                        border-top:2px solid #B5A48B;
+                        min-height:320px;
+                        box-sizing:border-box;">
+
+                <p style="color:#788D9C;
+                          font-size:10px;
+                          letter-spacing:3px;">
+                    SELECTED FOR YOU
+                </p>
+
+                <h3 style="font-family:Georgia;
+                           font-weight:normal;
+                           color:#173B56;
+                           font-size:26px;
+                           margin:12px 0;">
+                    {item[0]}
+                </h3>
+
+                <p style="color:#657786;
+                          font-size:15px;
+                          line-height:1.7;
+                          min-height:85px;">
+                    {item[1]}
+                </p>
+
+                <p style="font-family:Georgia;
+                          color:#173B56;
+                          font-size:23px;">
+                    ${item[2]:,.0f}
+                </p>
+
+                <a href="mailto:1johnson.jackie@gmail.com?subject={quote('Purchase Inquiry - ' + item[0])}&amp;body={quote(f'Hi Jackie! I am interested in purchasing {item[0]} (${item[2]:,.0f}). Is this piece still available? Thank you!')}"
+                   style="display:inline-block;
+                          border:1px solid #173B56;
+                          color:#173B56;
+                          padding:12px 24px;
+                          text-decoration:none;
+                          font-size:11px;
+                          letter-spacing:2px;">
+                    INQUIRE TO PURCHASE
+                </a>
+
+            </div>
+            """)
+        ], align="center", gap=1)
+        for item in ai_artworks
+    ]
+
     mo.vstack([
-        mo.md("## Your Personalized Recommendations"),
-        mo.hstack([
-            mo.vstack([
-                mo.image(src=item[3], width=280),
-                mo.md(f"### {item[0]}"),
-                mo.md(item[1]),
-                mo.md(f"**${item[2]:,.0f}**")
-            ], align="center")
-            for item in ai_artworks
-        ], widths="equal", align="start")
-        if ai_artworks else
-        mo.md("No artwork matches your preferences.")
-    ]) if ai_preferences is not None else mo.md("")
+        mo.Html("""
+        <div style="text-align:center;
+                    padding:25px;
+                    background-color:#FAF8F3;">
+
+            <h2 style="font-family:Georgia;
+                       font-weight:normal;
+                       color:#173B56;
+                       font-size:30px;">
+                Your Personalized Recommendations
+            </h2>
+
+            <p style="color:#657786;">
+                Discover pieces from our collection
+                selected to match your preferences.
+            </p>
+
+        </div>
+        """),
+
+        mo.md(f"**{len(ai_artworks)} matching pieces**"),
+
+        mo.vstack([
+            mo.hstack(
+                ai_cards[i:i+3],
+                widths="equal",
+                align="start",
+                gap=3
+            )
+            for i in range(0, len(ai_cards), 3)
+        ], gap=5)
+
+        if ai_cards else mo.md(
+            "No artwork matches your preferences. "
+            "Try another color or a different budget."
+        )
+
+    ], gap=3) if ai_preferences is not None else mo.md("")
+
     return
-
-
 @app.cell
 def _(mo):
     color_filter = mo.ui.dropdown(
@@ -377,27 +531,60 @@ def _(artworks, mo):
     product_cards = [
         mo.vstack([
             mo.image(
-                src=artwork[3],
-                width=320
-            ),
+    src=artwork[3],
+    width=320,
+    height=400,
+    style={
+        "object-fit": "contain",
+        "background-color": "#FAF8F3"
+    }
+),
+
             mo.Html(f"""
-            <div style="text-align:center; padding:20px;
-                        background-color:#FAF8F3;">
+            <div style="text-align:center;
+            padding:25px 15px;
+            background-color:#FAF8F3;
+            border-top:2px solid #B5A48B;
+            min-height:320px;
+            box-sizing:border-box;">
+
+                <p style="color:#788D9C;
+                          font-size:10px;
+                          letter-spacing:3px;">
+                    HANDCRAFTED COASTAL ART
+                </p>
 
                 <h3 style="font-family:Georgia;
-                           color:#173B56; font-size:24px;">
+                           font-weight:normal;
+                           color:#173B56;
+                           font-size:26px;
+                           margin:12px 0;">
                     {artwork[0]}
                 </h3>
 
-                <p style="color:#657786; font-size:15px;
-                          line-height:1.6;">
+                <p style="color:#657786;
+                          font-size:15px;
+                          line-height:1.7;
+                          min-height:85px;">
                     {artwork[1]}
                 </p>
 
                 <p style="font-family:Georgia;
-                          color:#173B56; font-size:22px;">
-                    <b>${artwork[2]:,.0f}</b>
+                          color:#173B56;
+                          font-size:23px;">
+                    ${artwork[2]:,.0f}
                 </p>
+
+                <a href="mailto:1johnson.jackie@gmail.com?subject=Purchase%20Inquiry%20-%20{artwork[0]}&amp;body=Hi%20Jackie!%0A%0AI%20am%20interested%20in%20purchasing%20{artwork[0]}%20(${artwork[2]:,.0f}).%20Is%20this%20piece%20still%20available?%0A%0AThank%20you!"
+                   style="display:inline-block;
+                          border:1px solid #173B56;
+                          color:#173B56;
+                          padding:12px 24px;
+                          text-decoration:none;
+                          font-size:11px;
+                          letter-spacing:2px;">
+                    INQUIRE TO PURCHASE
+                </a>
 
             </div>
             """)
@@ -406,23 +593,27 @@ def _(artworks, mo):
     ]
 
     mo.vstack([
-        mo.hstack(
-            product_cards[i:i+2],
-            widths="equal",
-            align="start",
-            gap=4
-        )
-        for i in range(0, len(product_cards), 2)
-    ], gap=4) if product_cards else mo.md(
+        mo.md(f"**{len(artworks)} pieces in the collection**"),
+
+        mo.vstack([
+            mo.hstack(
+                product_cards[i:i+3],
+                widths="equal",
+                align="start",
+                gap=3
+            )
+            for i in range(0, len(product_cards), 3)
+        ], gap=5)
+
+    ]) if product_cards else mo.md(
         "No artwork matches your preferences. "
         "Please try adjusting your color or budget."
     )
     return
-
 @app.cell
 def _(mo):
     mo.Html("""
-    <div style="background-color:#FAF8F3;
+    <div id="contact" style="background-color:#FAF8F3;
                 text-align:center; padding:45px 25px;
                 margin-top:30px;">
 
@@ -471,6 +662,7 @@ def _(mo):
     </div>
     """)
     return
+
 @app.cell
 def _(con, mo):
     # Calculate the answer using SQL
