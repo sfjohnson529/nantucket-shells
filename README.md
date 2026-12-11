@@ -18,7 +18,8 @@
 
 Customers can browse the collection of hand-painted, framed seashell artwork and filter products based on their preferred color and maximum budget. Customers can also use the AI shopping assistant to describe what they are looking for in their own words and receive personalized recommendations. Once customers find a piece they like, they can click "Inquire to Purchase" to open an email directly to the business owner.
 
-**Walkthrough Video:** To be added.
+**Walkthrough Video:** 
+Recording link: https://babson.webex.com/babson/ldr.php?RCID=d9480561dda62fd21d6f648569d975f1 
 
 ## The person who tried it
 
