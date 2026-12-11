@@ -3,12 +3,10 @@ import marimo
 __generated_with = "0.25.1"
 app = marimo.App(width="full")
 
-
 @app.cell
 def _():
     import marimo as mo
     return (mo,)
-
 
 @app.cell
 def _(mo):
@@ -91,37 +89,12 @@ def _(mo):
     ], widths="equal", align="center", gap=4)
     return
 
-
 @app.cell
 def _():
     import duckdb
 
     con = duckdb.connect("nantucket.duckdb", read_only=True)
     return (con,)
-
-
-@app.cell
-def _(budget_filter, color_filter, con):
-    artworks = con.execute("""
-        SELECT DISTINCT
-            p.product_name,
-            p.description,
-            p.price,
-            p.image_url
-        FROM products p
-        JOIN product_colors pc
-            ON p.product_id = pc.product_id
-        JOIN colors c
-            ON pc.color_id = c.color_id
-        WHERE p.price <= ?
-            AND (? = 'All Colors' OR c.color_name = ?)
-        ORDER BY p.product_name
-    """, [
-        budget_filter.value,
-        color_filter.value,
-        color_filter.value.lower()
-    ]).fetchall()
-    return (artworks,)
 
 @app.cell
 def _(mo):
@@ -170,6 +143,7 @@ def _(mo):
         )
     ], widths="equal", align="center", gap=4)
     return
+
 @app.cell
 def _(mo):
     mo.Html("""
@@ -187,32 +161,152 @@ def _(mo):
     </div>
     """)
     return
+
 @app.cell
 def _(mo):
-    mo.Html("""
-    <div style="background-color:#FAF8F3; padding:25px;
-                text-align:center;">
+    color_filter = mo.ui.dropdown(
+        options=[
+            "All Colors",
+            "Pink",
+            "Light Blue",
+            "Navy Blue",
+            "Blue",
+            "Green",
+            "Seafoam Green",
+            "Turquoise",
+            "Gold",
+            "White",
+            "Cream"
+        ],
+        value="All Colors",
+        label="Choose your preferred color"
+    )
 
-        <p style="color:#788D9C; letter-spacing:3px;
-                  font-size:12px;">
-            YOUR PERSONAL SHOPPING ASSISTANT
-        </p>
+    color_filter
+    return (color_filter,)
 
-        <h2 style="font-family:Georgia; color:#173B56;
-                   font-size:30px;">
-            Find Your Perfect Piece
-        </h2>
+@app.cell
+def _(mo):
+    budget_filter = mo.ui.slider(
+        start=175,
+        stop=250,
+        step=25,
+        value=250,
+        label="Maximum Budget ($)",
+        show_value=True
+    )
 
-        <p style="color:#657786; font-size:16px;">
-            Not sure which artwork is right for you?
-            Describe what you are looking for and let
-            our AI assistant help you discover your
-            perfect coastal treasure.
-        </p>
+    budget_filter
+    return (budget_filter,)
 
-    </div>
-    """)
+@app.cell
+def _(budget_filter, color_filter, con):
+    artworks = con.execute("""
+        SELECT DISTINCT
+            p.product_name,
+            p.description,
+            p.price,
+            p.image_url
+        FROM products p
+        JOIN product_colors pc
+            ON p.product_id = pc.product_id
+        JOIN colors c
+            ON pc.color_id = c.color_id
+        WHERE p.price <= ?
+            AND (? = 'All Colors' OR c.color_name = ?)
+        ORDER BY p.product_name
+    """, [
+        budget_filter.value,
+        color_filter.value,
+        color_filter.value.lower()
+    ]).fetchall()
+    return (artworks,)
+
+@app.cell
+def _(artworks, mo):
+    product_cards = [
+        mo.vstack([
+            mo.image(
+    src=artwork[3],
+    width=320,
+    height=400,
+    style={
+        "object-fit": "contain",
+        "background-color": "#FAF8F3"
+    }
+),
+
+            mo.Html(f"""
+            <div style="text-align:center;
+            padding:25px 15px;
+            background-color:#FAF8F3;
+            border-top:2px solid #B5A48B;
+            min-height:320px;
+            box-sizing:border-box;">
+
+                <p style="color:#788D9C;
+                          font-size:10px;
+                          letter-spacing:3px;">
+                    HANDCRAFTED COASTAL ART
+                </p>
+
+                <h3 style="font-family:Georgia;
+                           font-weight:normal;
+                           color:#173B56;
+                           font-size:26px;
+                           margin:12px 0;">
+                    {artwork[0]}
+                </h3>
+
+                <p style="color:#657786;
+                          font-size:15px;
+                          line-height:1.7;
+                          min-height:85px;">
+                    {artwork[1]}
+                </p>
+
+                <p style="font-family:Georgia;
+                          color:#173B56;
+                          font-size:23px;">
+                    ${artwork[2]:,.0f}
+                </p>
+
+                <a href="mailto:1johnson.jackie@gmail.com?subject=Purchase%20Inquiry%20-%20{artwork[0]}&amp;body=Hi%20Jackie!%0A%0AI%20am%20interested%20in%20purchasing%20{artwork[0]}%20(${artwork[2]:,.0f}).%20Is%20this%20piece%20still%20available?%0A%0AThank%20you!"
+                   style="display:inline-block;
+                          border:1px solid #173B56;
+                          color:#173B56;
+                          padding:12px 24px;
+                          text-decoration:none;
+                          font-size:11px;
+                          letter-spacing:2px;">
+                    INQUIRE TO PURCHASE
+                </a>
+
+            </div>
+            """)
+        ], align="center", gap=1)
+        for artwork in artworks
+    ]
+
+    mo.vstack([
+        mo.md(f"**{len(artworks)} pieces in the collection**"),
+
+        mo.vstack([
+            mo.hstack(
+                product_cards[i:i+3],
+                widths="equal",
+                align="start",
+                gap=3
+            )
+            for i in range(0, len(product_cards), 3)
+        ], gap=5)
+
+    ]) if product_cards else mo.md(
+        "No artwork matches your preferences. "
+        "Please try adjusting your color or budget."
+    )
     return
+
 @app.cell
 def _(mo):
     shopping_request = mo.ui.text_area(
@@ -280,6 +374,7 @@ def _(mo):
     ], gap=3)
 
     return shopping_request, search_button
+
 @app.cell
 def _():
     import os
@@ -292,6 +387,7 @@ def _():
     )
 
     return client, json
+
 @app.cell
 def _(mo, client, json, shopping_request, search_button):
     ai_preferences = None
@@ -354,6 +450,7 @@ def _(mo, client, json, shopping_request, search_button):
     mo.md(_message)
 
     return (ai_preferences,)
+
 @app.cell
 def _(ai_preferences, con):
     ai_artworks = []
@@ -380,7 +477,6 @@ def _(ai_preferences, con):
         ]).fetchall()
 
     return (ai_artworks,)
-
 
 @app.cell
 def _(ai_artworks, ai_preferences, mo):
@@ -491,125 +587,7 @@ def _(ai_artworks, ai_preferences, mo):
     ], gap=3) if ai_preferences is not None else mo.md("")
 
     return
-@app.cell
-def _(mo):
-    color_filter = mo.ui.dropdown(
-        options=[
-            "All Colors",
-            "Pink",
-            "Light Blue",
-            "Navy Blue",
-            "Blue",
-            "Green",
-            "Seafoam Green",
-            "Turquoise",
-            "Gold",
-            "White",
-            "Cream"
-        ],
-        value="All Colors",
-        label="Choose your preferred color"
-    )
 
-    color_filter
-    return (color_filter,)
-@app.cell
-def _(mo):
-    budget_filter = mo.ui.slider(
-        start=175,
-        stop=250,
-        step=25,
-        value=250,
-        label="Maximum Budget ($)",
-        show_value=True
-    )
-
-    budget_filter
-    return (budget_filter,)
-@app.cell
-def _(artworks, mo):
-    product_cards = [
-        mo.vstack([
-            mo.image(
-    src=artwork[3],
-    width=320,
-    height=400,
-    style={
-        "object-fit": "contain",
-        "background-color": "#FAF8F3"
-    }
-),
-
-            mo.Html(f"""
-            <div style="text-align:center;
-            padding:25px 15px;
-            background-color:#FAF8F3;
-            border-top:2px solid #B5A48B;
-            min-height:320px;
-            box-sizing:border-box;">
-
-                <p style="color:#788D9C;
-                          font-size:10px;
-                          letter-spacing:3px;">
-                    HANDCRAFTED COASTAL ART
-                </p>
-
-                <h3 style="font-family:Georgia;
-                           font-weight:normal;
-                           color:#173B56;
-                           font-size:26px;
-                           margin:12px 0;">
-                    {artwork[0]}
-                </h3>
-
-                <p style="color:#657786;
-                          font-size:15px;
-                          line-height:1.7;
-                          min-height:85px;">
-                    {artwork[1]}
-                </p>
-
-                <p style="font-family:Georgia;
-                          color:#173B56;
-                          font-size:23px;">
-                    ${artwork[2]:,.0f}
-                </p>
-
-                <a href="mailto:1johnson.jackie@gmail.com?subject=Purchase%20Inquiry%20-%20{artwork[0]}&amp;body=Hi%20Jackie!%0A%0AI%20am%20interested%20in%20purchasing%20{artwork[0]}%20(${artwork[2]:,.0f}).%20Is%20this%20piece%20still%20available?%0A%0AThank%20you!"
-                   style="display:inline-block;
-                          border:1px solid #173B56;
-                          color:#173B56;
-                          padding:12px 24px;
-                          text-decoration:none;
-                          font-size:11px;
-                          letter-spacing:2px;">
-                    INQUIRE TO PURCHASE
-                </a>
-
-            </div>
-            """)
-        ], align="center", gap=1)
-        for artwork in artworks
-    ]
-
-    mo.vstack([
-        mo.md(f"**{len(artworks)} pieces in the collection**"),
-
-        mo.vstack([
-            mo.hstack(
-                product_cards[i:i+3],
-                widths="equal",
-                align="start",
-                gap=3
-            )
-            for i in range(0, len(product_cards), 3)
-        ], gap=5)
-
-    ]) if product_cards else mo.md(
-        "No artwork matches your preferences. "
-        "Please try adjusting your color or budget."
-    )
-    return
 @app.cell
 def _(mo):
     mo.Html("""
@@ -718,5 +696,6 @@ def _(con, mo):
         """)
     })
     return
+
 if __name__ == "__main__":
     app.run()
